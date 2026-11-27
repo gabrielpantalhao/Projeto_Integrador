@@ -1,20 +1,21 @@
 # 📦 Sistema de Controle de Estoque Cliente/Servidor
 
-Projeto desenvolvido para a disciplina de Estrutura de Dados 2.
+Projeto desenvolvido para a disciplina de **Estrutura de Dados 2**, com foco na implementação de uma arquitetura Cliente/Servidor utilizando comunicação TCP através de sockets.
 
-O sistema utiliza a arquitetura Cliente/Servidor através de sockets TCP, permitindo que um cliente envie uma lista de produtos e suas quantidades para um servidor. O servidor recebe os dados, realiza a ordenação utilizando o algoritmo Bubble Sort e retorna a lista organizada ao cliente.
+O sistema permite que um cliente realize o cadastro e gerenciamento de produtos em estoque, enviando as informações para um servidor responsável pelo processamento dos dados. O servidor executa a ordenação dos produtos utilizando o algoritmo **Bubble Sort**, gera estatísticas do estoque e devolve os resultados para o cliente.
 
 ---
 
 ## 🎯 Objetivo
 
-Implementar um sistema distribuído capaz de:
+Desenvolver um sistema distribuído capaz de:
 
-- Cadastrar produtos e quantidades em estoque.
-- Enviar os dados ao servidor utilizando TCP.
-- Processar os dados remotamente.
-- Ordenar os produtos pela quantidade em estoque.
-- Retornar os dados ordenados ao cliente.
+- Cadastrar produtos e controlar suas quantidades em estoque.
+- Realizar comunicação entre cliente e servidor utilizando TCP.
+- Processar dados remotamente utilizando sockets.
+- Ordenar produtos com base na quantidade em estoque.
+- Gerar estatísticas sobre o estoque.
+- Demonstrar conceitos de Estrutura de Dados, Redes de Computadores e Programação Cliente/Servidor.
 
 ---
 
@@ -23,9 +24,12 @@ Implementar um sistema distribuído capaz de:
 - Python 3.x
 - Socket TCP
 - JSON
-- Estrutura de Dados
+- Threading
 - Bubble Sort
-- Git / GitHub
+- Estrutura de Dados
+- Programação Cliente/Servidor
+- Git
+- GitHub
 
 ---
 
@@ -36,7 +40,9 @@ Projeto_Integrador/
 │
 ├── cliente.py
 ├── servidor.py
-└── README.md
+├── README.md
+│
+└── Documentação
 ```
 
 ---
@@ -45,71 +51,84 @@ Projeto_Integrador/
 
 ### Cliente
 
-Responsável por:
+O cliente fornece uma interface em modo terminal para:
 
 - Cadastrar produtos.
-- Armazenar temporariamente os produtos.
-- Enviar os dados ao servidor.
-- Receber a lista ordenada.
-- Exibir o resultado ao usuário.
+- Buscar produtos pelo nome.
+- Listar produtos cadastrados.
+- Processar o estoque.
+- Limpar o estoque.
+- Escolher o tipo de ordenação.
+- Receber estatísticas geradas pelo servidor.
 
 ### Servidor
 
-Responsável por:
+O servidor permanece aguardando conexões TCP e é responsável por:
 
-- Aguardar conexões TCP.
-- Receber os produtos enviados.
-- Ordenar os produtos utilizando Bubble Sort.
-- Retornar a lista ordenada.
-- Encerrar a conexão.
+- Receber os produtos enviados pelo cliente.
+- Processar os dados recebidos.
+- Ordenar produtos utilizando Bubble Sort.
+- Gerar estatísticas do estoque.
+- Retornar os resultados ao cliente.
+- Atender múltiplos clientes simultaneamente através de Threads.
+- Manter o serviço ativo mesmo diante de erros individuais de conexão.
 
 ---
 
 ## 🔄 Fluxo de Comunicação
 
 ```text
-+------------+
-|  CLIENTE   |
-+------------+
++-------------+
+|   CLIENTE   |
++-------------+
        |
-       | Envia produtos
-       ▼
-+------------+
-| SERVIDOR   |
-+------------+
+       | Cadastro de Produtos
        |
-       | Ordena os dados
        ▼
-+------------+
-| BubbleSort |
-+------------+
++-------------+
+| Serialização|
+|    JSON     |
++-------------+
        |
-       | Retorna resultado
+       | TCP Socket
        ▼
-+------------+
-|  CLIENTE   |
-+------------+
++-------------+
+|  SERVIDOR   |
++-------------+
+       |
+       | Bubble Sort
+       | Estatísticas
+       ▼
++-------------+
+| Processamento|
++-------------+
+       |
+       | Retorno JSON
+       ▼
++-------------+
+|   CLIENTE   |
++-------------+
 ```
 
 ---
 
 ## 🚀 Como Executar
 
-### 1. Clonar o repositório
+### 1. Clonar o Repositório
 
 ```bash
 git clone https://github.com/gabrielpantalhao/Projeto_Integrador.git
 ```
 
-### 2. Entrar na pasta
+### 2. Entrar na Pasta do Projeto
 
 ```bash
 cd Projeto_Integrador
 ```
 
-### 3. Executar o servidor
+### 3. Executar o Servidor
 
-Abra um terminal:
+Abra um terminal e execute:
 
 ```bash
 python servidor.py
@@ -124,16 +143,19 @@ py servidor.py
 Saída esperada:
 
 ```text
-==================================================
+============================================================
 SERVIDOR DE CONTROLE DE ESTOQUE
-Servidor iniciado em 127.0.0.1:5000
+============================================================
+IP........: 127.0.0.1
+PORTA.....: 5000
+STATUS....: ONLINE
+============================================================
 Aguardando conexões...
-==================================================
 ```
 
-### 4. Executar o cliente
+### 4. Executar o Cliente
 
-Abra um segundo terminal:
+Abra um segundo terminal e execute:
 
 ```bash
 python cliente.py
@@ -149,49 +171,80 @@ py cliente.py
 
 ## 📝 Exemplo de Utilização
 
-### Cadastro
+### Cadastro dos Produtos
 
 ```text
 Nome do produto: Arroz
-Quantidade em estoque: 50
+Quantidade: 50
 
 Nome do produto: Feijão
-Quantidade em estoque: 20
+Quantidade: 10
 
 Nome do produto: Açúcar
-Quantidade em estoque: 80
+Quantidade: 80
 ```
 
-### Resultado retornado pelo servidor
+### Escolha da Ordenação
 
 ```text
-ESTOQUE ORDENADO
+[1] Crescente
+[2] Decrescente
 
-1° Feijão - 20
-2° Arroz - 50
-3° Açúcar - 80
+Escolha: 1
+```
+
+### Resultado Recebido do Servidor
+
+```text
+============================================================
+ESTOQUE ORDENADO
+============================================================
+
+101 | Feijão | 10 ⚠ ESTOQUE BAIXO
+102 | Arroz | 50
+103 | Açúcar | 80
+
+============================================================
+ESTATÍSTICAS
+============================================================
+
+Produtos cadastrados: 3
+
+Quantidade total em estoque: 140
+
+Maior estoque:
+Açúcar (80)
+
+Menor estoque:
+Feijão (10)
 ```
 
 ---
 
-## 📊 Algoritmo Utilizado
+## 📊 Algoritmos e Estruturas de Dados
 
-O algoritmo escolhido para ordenação foi o Bubble Sort.
+### Bubble Sort
+
+O algoritmo utilizado para ordenação é o Bubble Sort.
 
 Funcionamento:
 
 1. Compara elementos vizinhos.
-2. Troca suas posições caso estejam fora da ordem.
-3. Repete o processo até que toda a lista esteja ordenada.
+2. Troca posições quando necessário.
+3. Repete o processo até ordenar toda a lista.
 
 Exemplo:
 
 ```text
-50 20 80
+80 50 10
 
 ↓
 
-20 50 80
+50 10 80
+
+↓
+
+10 50 80
 ```
 
 Complexidade:
@@ -202,44 +255,121 @@ O(n²)
 
 ---
 
+### Estrutura de Armazenamento
+
+Os produtos são armazenados em uma lista de dicionários:
+
+```python
+[
+    {
+        "codigo": 101,
+        "nome": "Arroz",
+        "quantidade": 50
+    },
+    {
+        "codigo": 102,
+        "nome": "Feijão",
+        "quantidade": 10
+    }
+]
+```
+
+---
+
 ## 🌐 Comunicação de Rede
 
-O projeto utiliza:
+O projeto utiliza comunicação TCP através de sockets.
 
-- Protocolo TCP
-- Endereço IP: 127.0.0.1
-- Porta: 5000
-
-Configuração utilizada:
+Configuração padrão:
 
 ```python
 HOST = "127.0.0.1"
 PORT = 5000
 ```
 
+### Parâmetros
+
+| Parâmetro | Valor |
+|-----------|---------|
+| Protocolo | TCP |
+| Endereço IP | 127.0.0.1 |
+| Porta | 5000 |
+| Formato dos Dados | JSON |
+
 ---
 
 ## ✅ Funcionalidades Implementadas
 
 - Cadastro de produtos.
-- Cadastro de quantidade em estoque.
-- Comunicação Cliente/Servidor.
-- Serialização em JSON.
-- Ordenação por Bubble Sort.
-- Retorno dos resultados ao cliente.
-- Tratamento básico de conexão.
+- Geração automática de código dos produtos.
+- Controle de quantidade em estoque.
+- Busca de produtos por nome.
+- Listagem de produtos cadastrados.
+- Alerta automático para estoque baixo.
+- Limpeza completa do estoque.
+- Comunicação Cliente/Servidor utilizando TCP.
+- Serialização de dados em JSON.
+- Ordenação crescente.
+- Ordenação decrescente.
+- Ordenação utilizando Bubble Sort.
+- Geração de estatísticas do estoque.
+- Tratamento de dados inválidos.
+- Tratamento de falhas de conexão.
+- Tratamento de respostas incorretas.
+- Suporte a múltiplos clientes utilizando Threads.
+- Encerramento seguro das conexões.
+
+---
+
+## 🛡️ Tratamento de Erros
+
+O sistema implementa validações para garantir a integridade das informações:
+
+### Cliente
+
+- Nome de produto vazio.
+- Quantidade inválida.
+- Quantidade negativa.
+- Produto duplicado.
+- Opções inválidas do menu.
+- Servidor indisponível.
+- Resposta inválida do servidor.
+
+### Servidor
+
+- JSON inválido.
+- Campos ausentes.
+- Cliente desconectado inesperadamente.
+- Exceções durante o processamento.
+- Falhas individuais sem interromper o serviço principal.
+
+---
+
+## 📈 Estatísticas Geradas
+
+Após o processamento, o servidor retorna:
+
+- Quantidade total de produtos cadastrados.
+- Soma total dos itens em estoque.
+- Produto com maior quantidade.
+- Produto com menor quantidade.
 
 ---
 
 ## 🔮 Melhorias Futuras
 
-- Interface gráfica com Tkinter.
-- Persistência em banco de dados SQLite.
-- Cadastro de código do produto.
-- Estoque mínimo.
-- Exclusão de produtos.
-- Atualização de estoque.
-- Múltiplos clientes simultâneos com Threads.
+- Interface gráfica utilizando Tkinter.
+- Persistência de dados em arquivo JSON.
+- Integração com banco de dados SQLite.
+- Cadastro de categorias.
+- Controle de usuários.
+- Sistema de login e autenticação.
+- Relatórios em PDF.
+- Dashboard gráfico com indicadores.
+- Histórico de movimentações.
+- Controle de entrada e saída de estoque.
+- API REST para integração com outros sistemas.
+- Comunicação entre computadores em redes diferentes.
 
 ---
 
@@ -253,6 +383,25 @@ PORT = 5000
 
 ## 📚 Disciplina
 
-Estrutura de Dados 2
+**Estrutura de Dados 2**
 
-Projeto Integrador: Sistema Cliente/Servidor com transmissão e ordenação de dados utilizando sockets TCP.
+### Projeto Integrador
+
+Sistema Cliente/Servidor para transmissão, processamento e ordenação de dados utilizando sockets TCP, estruturas de dados e algoritmos de ordenação.
+
+---
+
+## 🏆 Resultados do Projeto
+
+O sistema demonstra, na prática, conceitos fundamentais de:
+
+- Estrutura de Dados
+- Algoritmos de Ordenação
+- Redes de Computadores
+- Programação Concorrente
+- Comunicação Cliente/Servidor
+- Manipulação de Dados em JSON
+- Tratamento de Erros
+- Desenvolvimento de Aplicações Distribuídas
+
+Constituindo uma aplicação funcional capaz de simular operações básicas de um sistema de controle de estoque utilizando processamento distribuído.

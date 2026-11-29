@@ -1,252 +1,84 @@
 import socket
-import json
 import threading
 
-HOST = "127.0.0.1"
+HOST = "0.0.0.0"  # aceita conexões locais e de outras máquinas na rede
 PORT = 5000
 
 
-def bubble_sort(produtos, crescente=True):
+def merge_sort(lista):
+    if len(lista) <= 1:
+        return lista
 
-    produtos = produtos.copy()
+    meio = len(lista) // 2
+    esquerda = merge_sort(lista[:meio])
+    direita = merge_sort(lista[meio:])
 
-    n = len(produtos)
-
-    for i in range(n):
-
-        for j in range(0, n - i - 1):
-
-            troca = False
-
-            if crescente:
-
-                if produtos[j]["quantidade"] > produtos[j + 1]["quantidade"]:
-                    troca = True
-
-            else:
-
-                if produtos[j]["quantidade"] < produtos[j + 1]["quantidade"]:
-                    troca = True
-
-            if troca:
-
-                produtos[j], produtos[j + 1] = (
-                    produtos[j + 1],
-                    produtos[j]
-                )
-
-    return produtos
+    return intercalar(esquerda, direita)
 
 
-def gerar_estatisticas(produtos):
+def intercalar(esquerda, direita):
+    resultado = []
+    i = 0
+    j = 0
 
-    if not produtos:
+    while i < len(esquerda) and j < len(direita):
+        if esquerda[i] <= direita[j]:
+            resultado.append(esquerda[i])
+            i += 1
+        else:
+            resultado.append(direita[j])
+            j += 1
 
-        return {
-
-            "total_produtos": 0,
-            "quantidade_total": 0,
-            "maior": {
-                "nome": "Nenhum",
-                "quantidade": 0
-            },
-            "menor": {
-                "nome": "Nenhum",
-                "quantidade": 0
-            }
-
-        }
-
-    total = sum(
-        produto["quantidade"]
-        for produto in produtos
-    )
-
-    maior = max(
-        produtos,
-        key=lambda x: x["quantidade"]
-    )
-
-    menor = min(
-        produtos,
-        key=lambda x: x["quantidade"]
-    )
-
-    return {
-
-        "total_produtos": len(produtos),
-        "quantidade_total": total,
-        "maior": maior,
-        "menor": menor
-
-    }
+    resultado.extend(esquerda[i:])
+    resultado.extend(direita[j:])
+    return resultado
 
 
-def atender_cliente(conexao, endereco):
-
-    print("\n" + "=" * 60)
-    print(f"Cliente conectado: {endereco}")
-    print("=" * 60)
+def atender_cliente(conn, addr):
+    print(f"\nConectado a um cliente ({addr[0]}:{addr[1]}).")
 
     try:
-
-        dados = conexao.recv(10000)
-
+        dados = conn.recv(4096).decode("utf-8").strip()
         if not dados:
-
-            print(
-                "Cliente desconectou."
-            )
-
+            print(f"Cliente {addr[0]}:{addr[1]} desconectou sem enviar dados.")
             return
 
-        pacote = json.loads(
-            dados.decode()
-        )
+        numeros = [int(x) for x in dados.split()]
+        print(f"Recebendo os números: {' '.join(map(str, numeros))}")
 
-        produtos = pacote[
-            "produtos"
-        ]
+        print("Ordenando os números...")
+        ordenados = merge_sort(numeros)
 
-        crescente = pacote[
-            "crescente"
-        ]
+        resposta = " ".join(map(str, ordenados))
+        conn.sendall(resposta.encode("utf-8"))
+        print(f"Enviando números ordenados: {resposta}")
 
-        print("\nProdutos recebidos:")
-
-        for p in produtos:
-
-            print(
-
-                f"Código: {p['codigo']} | "
-                f"Produto: {p['nome']} | "
-                f"Qtd: {p['quantidade']}"
-
-            )
-
-        print(
-            "\nProcessando estoque..."
-        )
-
-        produtos_ordenados = bubble_sort(
-
-            produtos,
-            crescente
-
-        )
-
-        estatisticas = gerar_estatisticas(
-            produtos_ordenados
-        )
-
-        resposta = {
-
-            "produtos": produtos_ordenados,
-            "estatisticas": estatisticas
-
-        }
-
-        conexao.send(
-
-            json.dumps(
-                resposta
-            ).encode()
-
-        )
-
-        print(
-            "\nResultado enviado com sucesso."
-        )
-
-    except json.JSONDecodeError:
-
-        print(
-            "\nErro: JSON inválido recebido."
-        )
-
-    except KeyError as erro:
-
-        print(
-            f"\nCampo ausente: {erro}"
-        )
-
-    except Exception as erro:
-
-        print(
-            f"\nErro inesperado: {erro}"
-        )
-
+    except ValueError:
+        print(f"Dados inválidos recebidos de {addr[0]}:{addr[1]}.")
+    except (ConnectionResetError, BrokenPipeError):
+        print(f"Conexão perdida inesperadamente com {addr[0]}:{addr[1]}.")
     finally:
-
-        conexao.close()
-
-        print(
-            f"Conexão encerrada: {endereco}"
-        )
+        conn.close()
 
 
-servidor = socket.socket(
+def main():
+    servidor = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    servidor.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    servidor.bind((HOST, PORT))
+    servidor.listen()
 
-    socket.AF_INET,
-    socket.SOCK_STREAM
-
-)
-
-servidor.setsockopt(
-    socket.SOL_SOCKET,
-    socket.SO_REUSEADDR,
-    1
-)
-
-servidor.bind(
-    (HOST, PORT)
-)
-
-servidor.listen()
-
-print("=" * 60)
-print("SERVIDOR DE CONTROLE DE ESTOQUE")
-print("=" * 60)
-print(f"IP........: {HOST}")
-print(f"PORTA.....: {PORT}")
-print("STATUS....: ONLINE")
-print("=" * 60)
-print("Aguardando conexões...\n")
-
-
-while True:
+    print(f"Servidor TCP aguardando conexões na porta {PORT}...")
 
     try:
-
-        conexao, endereco = (
-            servidor.accept()
-        )
-
-        thread = threading.Thread(
-
-            target=atender_cliente,
-
-            args=(
-                conexao,
-                endereco
-            )
-
-        )
-
-        thread.start()
-
+        while True:
+            conn, addr = servidor.accept()
+            t = threading.Thread(target=atender_cliente, args=(conn, addr), daemon=True)
+            t.start()
     except KeyboardInterrupt:
+        print("\nServidor encerrado.")
+    finally:
+        servidor.close()
 
-        print(
-            "\nServidor encerrado pelo usuário."
-        )
 
-        break
-
-    except Exception as erro:
-
-        print(
-            f"\nErro no servidor: {erro}"
-        )
-
-servidor.close()
+if __name__ == "__main__":
+    main()

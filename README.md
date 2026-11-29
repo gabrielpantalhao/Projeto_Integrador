@@ -1,8 +1,10 @@
-# 📦 Sistema de Controle de Estoque Cliente/Servidor
+# 🔢 Sistema de Ordenação de Números Cliente/Servidor
 
 Projeto desenvolvido para a disciplina de **Estrutura de Dados 2**, com foco na implementação de uma arquitetura Cliente/Servidor utilizando comunicação TCP através de sockets.
 
-O sistema permite que um cliente realize o cadastro e gerenciamento de produtos em estoque, enviando as informações para um servidor responsável pelo processamento dos dados. O servidor executa a ordenação dos produtos utilizando o algoritmo **Bubble Sort**, gera estatísticas do estoque e devolve os resultados para o cliente.
+O sistema permite que um cliente envie uma sequência de números inteiros para um servidor, responsável por processar os dados e realizar a ordenação utilizando o algoritmo **Merge Sort**. Após o processamento, o servidor retorna a sequência ordenada ao cliente.
+
+A aplicação utiliza Python, sockets TCP e Threads para demonstrar conceitos de comunicação em rede, processamento de dados e algoritmos de ordenação.
 
 ---
 
@@ -10,11 +12,13 @@ O sistema permite que um cliente realize o cadastro e gerenciamento de produtos 
 
 Desenvolver um sistema distribuído capaz de:
 
-- Cadastrar produtos e controlar suas quantidades em estoque.
-- Realizar comunicação entre cliente e servidor utilizando TCP.
-- Processar dados remotamente utilizando sockets.
-- Ordenar produtos com base na quantidade em estoque.
-- Gerar estatísticas sobre o estoque.
+- Receber uma sequência de números inteiros através de uma interface em modo terminal.
+- Estabelecer comunicação entre cliente e servidor utilizando TCP.
+- Transmitir dados entre processos através de sockets.
+- Processar remotamente uma sequência de números.
+- Ordenar os números utilizando o algoritmo Merge Sort.
+- Retornar os resultados processados ao cliente.
+- Permitir o atendimento de múltiplos clientes simultaneamente.
 - Demonstrar conceitos de Estrutura de Dados, Redes de Computadores e Programação Cliente/Servidor.
 
 ---
@@ -23,10 +27,10 @@ Desenvolver um sistema distribuído capaz de:
 
 - Python 3.x
 - Socket TCP
-- JSON
 - Threading
-- Bubble Sort
-- Estrutura de Dados
+- Merge Sort
+- Listas
+- Recursividade
 - Programação Cliente/Servidor
 - Git
 - GitHub
@@ -42,7 +46,7 @@ Projeto_Integrador/
 ├── servidor.py
 ├── README.md
 │
-└── Documentação
+└── Documentação/
 ```
 
 ---
@@ -53,61 +57,74 @@ Projeto_Integrador/
 
 O cliente fornece uma interface em modo terminal para:
 
-- Cadastrar produtos.
-- Buscar produtos pelo nome.
-- Listar produtos cadastrados.
-- Processar o estoque.
-- Limpar o estoque.
-- Escolher o tipo de ordenação.
-- Receber estatísticas geradas pelo servidor.
+- Estabelecer conexão com o servidor.
+- Informar uma sequência de números inteiros separados por espaço.
+- Validar a entrada fornecida pelo usuário.
+- Enviar os números ao servidor através de um socket TCP.
+- Receber a sequência ordenada.
+- Exibir o resultado do processamento.
+- Tratar possíveis erros de conexão e comunicação.
 
 ### Servidor
 
 O servidor permanece aguardando conexões TCP e é responsável por:
 
-- Receber os produtos enviados pelo cliente.
-- Processar os dados recebidos.
-- Ordenar produtos utilizando Bubble Sort.
-- Gerar estatísticas do estoque.
-- Retornar os resultados ao cliente.
+- Receber os números enviados pelo cliente.
+- Interpretar os dados recebidos.
+- Validar e converter os números para inteiros.
+- Processar a sequência utilizando o algoritmo Merge Sort.
+- Retornar os números ordenados ao cliente.
 - Atender múltiplos clientes simultaneamente através de Threads.
-- Manter o serviço ativo mesmo diante de erros individuais de conexão.
+- Encerrar as conexões após o processamento.
 
 ---
 
 ## 🔄 Fluxo de Comunicação
 
 ```text
-+-------------+
-|   CLIENTE   |
-+-------------+
-       |
-       | Cadastro de Produtos
-       |
-       ▼
-+-------------+
-| Serialização|
-|    JSON     |
-+-------------+
-       |
-       | TCP Socket
-       ▼
-+-------------+
-|  SERVIDOR   |
-+-------------+
-       |
-       | Bubble Sort
-       | Estatísticas
-       ▼
-+-------------+
-| Processamento|
-+-------------+
-       |
-       | Retorno JSON
-       ▼
-+-------------+
-|   CLIENTE   |
-+-------------+
++------------------+
+|     CLIENTE      |
++------------------+
+         |
+         | Entrada de números inteiros
+         |
+         ▼
++------------------+
+| Validação dos    |
+| dados de entrada |
++------------------+
+         |
+         | Envio dos números
+         ▼
++------------------+
+|   SOCKET TCP     |
++------------------+
+         |
+         ▼
++------------------+
+|     SERVIDOR     |
++------------------+
+         |
+         | Recebimento dos dados
+         ▼
++------------------+
+|    MERGE SORT    |
++------------------+
+         |
+         | Sequência ordenada
+         ▼
++------------------+
+|  SOCKET TCP      |
++------------------+
+         |
+         | Retorno dos números
+         ▼
++------------------+
+|     CLIENTE      |
++------------------+
+         |
+         ▼
+  Exibição do resultado
 ```
 
 ---
@@ -134,7 +151,7 @@ Abra um terminal e execute:
 python servidor.py
 ```
 
-ou
+Ou, no Windows:
 
 ```bash
 py servidor.py
@@ -143,14 +160,7 @@ py servidor.py
 Saída esperada:
 
 ```text
-============================================================
-SERVIDOR DE CONTROLE DE ESTOQUE
-============================================================
-IP........: 127.0.0.1
-PORTA.....: 5000
-STATUS....: ONLINE
-============================================================
-Aguardando conexões...
+Servidor TCP aguardando conexões na porta 5000...
 ```
 
 ### 4. Executar o Cliente
@@ -161,118 +171,120 @@ Abra um segundo terminal e execute:
 python cliente.py
 ```
 
-ou
+Ou:
 
 ```bash
 py cliente.py
 ```
 
+O cliente solicitará uma sequência de números inteiros separados por espaço.
+
+**Importante:** O servidor deve estar em execução antes de iniciar o cliente.
+
 ---
 
 ## 📝 Exemplo de Utilização
 
-### Cadastro dos Produtos
+### Entrada do Cliente
 
 ```text
-Nome do produto: Arroz
-Quantidade: 50
-
-Nome do produto: Feijão
-Quantidade: 10
-
-Nome do produto: Açúcar
-Quantidade: 80
+Digite os números separados por espaço: 50 10 80 30 5
 ```
 
-### Escolha da Ordenação
+### Processamento do Servidor
 
 ```text
-[1] Crescente
-[2] Decrescente
-
-Escolha: 1
+Conectado a um cliente (127.0.0.1:xxxxx).
+Recebendo os números: 50 10 80 30 5
+Ordenando os números...
+Enviando números ordenados: 5 10 30 50 80
 ```
 
-### Resultado Recebido do Servidor
+### Resultado Recebido pelo Cliente
 
 ```text
-============================================================
-ESTOQUE ORDENADO
-============================================================
-
-101 | Feijão | 10 ⚠ ESTOQUE BAIXO
-102 | Arroz | 50
-103 | Açúcar | 80
-
-============================================================
-ESTATÍSTICAS
-============================================================
-
-Produtos cadastrados: 3
-
-Quantidade total em estoque: 140
-
-Maior estoque:
-Açúcar (80)
-
-Menor estoque:
-Feijão (10)
+Números ordenados recebidos do servidor: 5 10 30 50 80
 ```
 
 ---
 
-## 📊 Algoritmos e Estruturas de Dados
+## 📊 Algoritmo de Ordenação
 
-### Bubble Sort
+### Merge Sort
 
-O algoritmo utilizado para ordenação é o Bubble Sort.
+O algoritmo utilizado para ordenar os números é o Merge Sort, um algoritmo de ordenação baseado na estratégia de divisão e conquista.
 
-Funcionamento:
+Seu funcionamento consiste em dividir a sequência em partes menores, ordenar essas partes recursivamente e, posteriormente, intercalar os elementos para formar uma sequência ordenada.
 
-1. Compara elementos vizinhos.
-2. Troca posições quando necessário.
-3. Repete o processo até ordenar toda a lista.
+### Funcionamento
+
+1. Verifica se a lista possui zero ou um elemento. Nesse caso, ela já está ordenada.
+2. Divide a lista em duas partes.
+3. Ordena recursivamente cada uma das partes.
+4. Intercala as duas partes ordenadas.
+5. Retorna a sequência completamente ordenada.
+
+### Exemplo
+
+```text
+Sequência inicial:
+
+50 10 80 30
+
+        |
+        ▼
+
+Divisão:
+
+50 10    |    80 30
+
+        |
+        ▼
+
+Ordenação das partes:
+
+10 50    |    30 80
+
+        |
+        ▼
+
+Intercalação:
+
+10 30 50 80
+```
+
+### Complexidade
+
+| Operação | Complexidade |
+|---|---|
+| Melhor caso | O(n log n) |
+| Caso médio | O(n log n) |
+| Pior caso | O(n log n) |
+| Espaço auxiliar | O(n) |
+
+O Merge Sort apresenta complexidade de tempo O(n log n), sendo eficiente para ordenar grandes sequências de dados.
+
+---
+
+## 🧱 Estruturas de Dados Utilizadas
+
+### Listas
+
+Os números recebidos pelo servidor são armazenados em uma lista de inteiros.
 
 Exemplo:
 
-```text
-80 50 10
-
-↓
-
-50 10 80
-
-↓
-
-10 50 80
-```
-
-Complexidade:
-
-```text
-O(n²)
-```
-
----
-
-### Estrutura de Armazenamento
-
-Os produtos são armazenados em uma lista de dicionários:
-
 ```python
-[
-    {
-        "codigo": 101,
-        "nome": "Arroz",
-        "quantidade": 50
-    },
-    {
-        "codigo": 102,
-        "nome": "Feijão",
-        "quantidade": 10
-    }
-]
+numeros = [50, 10, 80, 30, 5]
 ```
+
+Durante a execução do Merge Sort, a lista é dividida em sublistas menores, que são ordenadas e posteriormente intercaladas.
+
+### Recursividade
+
+O algoritmo utiliza chamadas recursivas para dividir a sequência até que cada parte possua apenas um elemento.
+
+A recursividade permite implementar a estratégia de divisão e conquista de maneira organizada.
 
 ---
 
@@ -280,96 +292,97 @@ Os produtos são armazenados em uma lista de dicionários:
 
 O projeto utiliza comunicação TCP através de sockets.
 
-Configuração padrão:
+O protocolo TCP permite a transmissão confiável dos dados entre cliente e servidor, garantindo a entrega ordenada dos bytes transmitidos.
+
+### Configuração
 
 ```python
+# Cliente
 HOST = "127.0.0.1"
+PORT = 5000
+
+# Servidor
+HOST = "0.0.0.0"
 PORT = 5000
 ```
 
 ### Parâmetros
 
 | Parâmetro | Valor |
-|-----------|---------|
+|---|---|
 | Protocolo | TCP |
-| Endereço IP | 127.0.0.1 |
+| Endereço do cliente | 127.0.0.1 |
+| Endereço de escuta do servidor | 0.0.0.0 |
 | Porta | 5000 |
-| Formato dos Dados | JSON |
+| Formato dos dados | Texto UTF-8 |
+
+### Funcionamento da transmissão
+
+1. O cliente estabelece uma conexão TCP com o servidor.
+2. O usuário informa os números que deseja ordenar.
+3. O cliente envia a sequência de números como texto.
+4. O servidor recebe e interpreta os dados.
+5. O servidor executa o Merge Sort.
+6. O servidor envia a sequência ordenada.
+7. O cliente recebe e exibe o resultado.
+8. A conexão é encerrada.
 
 ---
 
 ## ✅ Funcionalidades Implementadas
 
-- Cadastro de produtos.
-- Geração automática de código dos produtos.
-- Controle de quantidade em estoque.
-- Busca de produtos por nome.
-- Listagem de produtos cadastrados.
-- Alerta automático para estoque baixo.
-- Limpeza completa do estoque.
+- Entrada de números inteiros pelo cliente.
+- Validação da entrada fornecida pelo usuário.
 - Comunicação Cliente/Servidor utilizando TCP.
-- Serialização de dados em JSON.
-- Ordenação crescente.
-- Ordenação decrescente.
-- Ordenação utilizando Bubble Sort.
-- Geração de estatísticas do estoque.
-- Tratamento de dados inválidos.
+- Transmissão de dados através de sockets.
+- Ordenação crescente de números inteiros.
+- Implementação do algoritmo Merge Sort.
+- Divisão recursiva de listas.
+- Intercalação de listas ordenadas.
+- Retorno dos resultados processados ao cliente.
+- Atendimento de múltiplos clientes simultaneamente utilizando Threads.
 - Tratamento de falhas de conexão.
-- Tratamento de respostas incorretas.
-- Suporte a múltiplos clientes utilizando Threads.
-- Encerramento seguro das conexões.
+- Tratamento de dados inválidos recebidos pelo servidor.
+- Encerramento das conexões após o processamento.
 
 ---
 
 ## 🛡️ Tratamento de Erros
 
-O sistema implementa validações para garantir a integridade das informações:
+O sistema implementa mecanismos de tratamento de erros para melhorar a estabilidade da comunicação.
 
 ### Cliente
 
-- Nome de produto vazio.
-- Quantidade inválida.
-- Quantidade negativa.
-- Produto duplicado.
-- Opções inválidas do menu.
-- Servidor indisponível.
-- Resposta inválida do servidor.
+- Entrada vazia.
+- Entrada contendo valores que não são números inteiros.
+- Falha ao estabelecer conexão com o servidor.
+- Conexão interrompida durante a comunicação.
+- Tempo limite de espera pela resposta do servidor.
+- Interrupção manual da operação.
 
 ### Servidor
 
-- JSON inválido.
-- Campos ausentes.
-- Cliente desconectado inesperadamente.
-- Exceções durante o processamento.
-- Falhas individuais sem interromper o serviço principal.
-
----
-
-## 📈 Estatísticas Geradas
-
-Após o processamento, o servidor retorna:
-
-- Quantidade total de produtos cadastrados.
-- Soma total dos itens em estoque.
-- Produto com maior quantidade.
-- Produto com menor quantidade.
+- Recebimento de dados inválidos.
+- Falha na conversão dos dados recebidos para inteiros.
+- Desconexão inesperada do cliente.
+- Falhas durante o envio da resposta.
+- Encerramento controlado do servidor através de interrupção manual.
 
 ---
 
 ## 🔮 Melhorias Futuras
 
-- Interface gráfica utilizando Tkinter.
-- Persistência de dados em arquivo JSON.
-- Integração com banco de dados SQLite.
-- Cadastro de categorias.
-- Controle de usuários.
-- Sistema de login e autenticação.
-- Relatórios em PDF.
-- Dashboard gráfico com indicadores.
-- Histórico de movimentações.
-- Controle de entrada e saída de estoque.
-- API REST para integração com outros sistemas.
+- Implementação de interface gráfica utilizando Tkinter.
+- Permitir a escolha entre diferentes algoritmos de ordenação.
+- Implementação de ordenação decrescente.
+- Comparação de desempenho entre Merge Sort e outros algoritmos.
+- Medição do tempo de execução dos algoritmos.
+- Implementação de um protocolo de comunicação com mensagens estruturadas.
+- Utilização de delimitadores ou prefixos de tamanho para delimitar mensagens TCP.
+- Implementação de limites para a quantidade de números recebidos.
 - Comunicação entre computadores em redes diferentes.
+- Implementação de testes automatizados.
+- Registro de logs das operações realizadas.
 
 ---
 
@@ -387,7 +400,7 @@ Após o processamento, o servidor retorna:
 
 ### Projeto Integrador
 
-Sistema Cliente/Servidor para transmissão, processamento e ordenação de dados utilizando sockets TCP, estruturas de dados e algoritmos de ordenação.
+Sistema Cliente/Servidor para transmissão e ordenação de números inteiros utilizando sockets TCP, estruturas de dados, recursividade e o algoritmo Merge Sort.
 
 ---
 
@@ -395,13 +408,17 @@ Sistema Cliente/Servidor para transmissão, processamento e ordenação de dados
 
 O sistema demonstra, na prática, conceitos fundamentais de:
 
-- Estrutura de Dados
-- Algoritmos de Ordenação
-- Redes de Computadores
-- Programação Concorrente
-- Comunicação Cliente/Servidor
-- Manipulação de Dados em JSON
-- Tratamento de Erros
-- Desenvolvimento de Aplicações Distribuídas
+- Estrutura de Dados.
+- Algoritmos de Ordenação.
+- Divisão e Conquista.
+- Recursividade.
+- Redes de Computadores.
+- Programação Concorrente.
+- Comunicação Cliente/Servidor.
+- Manipulação de Dados.
+- Tratamento de Erros.
+- Desenvolvimento de Aplicações Distribuídas.
 
-Constituindo uma aplicação funcional capaz de simular operações básicas de um sistema de controle de estoque utilizando processamento distribuído.
+O projeto constitui uma aplicação funcional capaz de receber, transmitir, processar e ordenar números inteiros através de uma arquitetura Cliente/Servidor.
+
+A implementação permite compreender como algoritmos de ordenação podem ser utilizados em aplicações distribuídas, nas quais o processamento é realizado remotamente e os resultados são retornados ao cliente.

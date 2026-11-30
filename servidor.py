@@ -1,7 +1,7 @@
 import socket
 import threading
 
-HOST = "0.0.0.0"  # aceita conexões locais e de outras máquinas na rede
+HOST = "0.0.0.0"
 PORT = 5000
 
 

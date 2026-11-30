@@ -1,6 +1,6 @@
 import socket
 
-HOST = "127.0.0.1"  # altere para o IP do servidor se testar em outra máquina
+HOST = "127.0.0.1"
 PORT = 5000
 
 
